@@ -55,7 +55,8 @@ public sealed class V02RunHud : MonoBehaviour
     [SerializeField] Image timerFill;
     [SerializeField] TextMeshProUGUI timerSecondsText;
 
-    const int LowTurnWarning = 3;
+    const int TurnChipWarnAt = 3;
+    const int LowTurnNoticeAt = 5;
     // 칩 면 색 (PLAY-UI-MOCK-v001). 글자는 항상 흰색 + 어두운 외곽선이다.
     static readonly Color TurnChipNormal = new Color(0.306f, 0.792f, 0.541f, 1f);
     static readonly Color TurnChipWarn = new Color(0.93f, 0.45f, 0.20f, 1f);
@@ -88,6 +89,9 @@ public sealed class V02RunHud : MonoBehaviour
     UnityAction abandonConfirmed;
     V02AbandonConfirm abandonConfirm;
     V02EscapePrepNotice escapeNotice;
+    V02LowTurnWarning lowTurnWarning;
+    bool lowTurnNoticeShown;
+    bool lowTurnNoticePending;
     V02EmptyHandEscapeConfirm emptyHandConfirm;
     bool abandonBusy;
     bool handReady;
@@ -139,6 +143,8 @@ public sealed class V02RunHud : MonoBehaviour
     public bool AbandonConfirmOpen { get { return abandonConfirm != null && abandonConfirm.IsOpen; } }
     public V02EscapePrepNotice EscapePrepNotice { get { return escapeNotice; } }
     public bool EscapePrepNoticeOpen { get { return escapeNotice != null && escapeNotice.IsOpen; } }
+    public bool LowTurnWarningOpen { get { return lowTurnWarning != null && lowTurnWarning.IsOpen; } }
+    public V02LowTurnWarning LowTurnWarning { get { return lowTurnWarning; } }
     public V02EmptyHandEscapeConfirm EmptyHandConfirm { get { return emptyHandConfirm; } }
     public bool EmptyHandConfirmOpen { get { return emptyHandConfirm != null && emptyHandConfirm.IsOpen; } }
     public string IllustrationKey { get; private set; }
@@ -224,6 +230,10 @@ public sealed class V02RunHud : MonoBehaviour
         timerExpiryRecords = 0;
         timerEmptyRecords = 0;
         roundClaimed = false;
+        lowTurnNoticeShown = false;
+        lowTurnNoticePending = false;
+        if (lowTurnWarning != null)
+            lowTurnWarning.Close();
         timeoutRoll = timeoutPick ?? new UnityIntRoll();
         database = csv;
         run = runState;
@@ -263,7 +273,7 @@ public sealed class V02RunHud : MonoBehaviour
 
     void OnEscapePrepClicked()
     {
-        if (run == null || run.IsEnded || IsPresenting || run.HasPendingEvent)
+        if (run == null || run.IsEnded || IsPresenting || run.HasPendingEvent || LowTurnWarningOpen)
             return;
         if (abandonConfirm != null && abandonConfirm.IsOpen)
             return;
@@ -365,6 +375,8 @@ public sealed class V02RunHud : MonoBehaviour
     {
         if (escapeNotice != null && escapeNotice.IsOpen)
             CloseEscapePrepNotice();
+        if (lowTurnWarning != null && lowTurnWarning.IsOpen)
+            CloseLowTurnWarning();
         if (run != null && !run.IsEnded)
         {
             ShowAbandonConfirm();
@@ -537,7 +549,8 @@ public sealed class V02RunHud : MonoBehaviour
             && !roundClaimed
             && !AbandonConfirmOpen
             && !EscapePrepNoticeOpen
-            && !EmptyHandConfirmOpen;
+            && !EmptyHandConfirmOpen
+            && !LowTurnWarningOpen;
     }
 
     void BeginActionSelectRoundIfNeeded()
@@ -900,6 +913,7 @@ public sealed class V02RunHud : MonoBehaviour
                 run.Candy - candyBefore,
                 run.Alert - alertBefore,
                 run.RemainingTurns - turnsBefore);
+            NoteLowTurnCrossing(turnsBefore);
             RefreshStats(true);
             return true;
         }
@@ -927,6 +941,7 @@ public sealed class V02RunHud : MonoBehaviour
             run.Candy - candyBefore,
             run.Alert - alertBefore,
             run.RemainingTurns - turnsBefore);
+        NoteLowTurnCrossing(turnsBefore);
         RefreshStats(true);
         return true;
     }
@@ -1011,7 +1026,7 @@ public sealed class V02RunHud : MonoBehaviour
     void ApplyTurnWarning(int turns)
     {
         if (turnChip != null)
-            turnChip.color = turns <= LowTurnWarning ? TurnChipWarn : TurnChipNormal;
+            turnChip.color = turns <= TurnChipWarnAt ? TurnChipWarn : TurnChipNormal;
     }
 
     int AlertMax()
@@ -1152,11 +1167,44 @@ public sealed class V02RunHud : MonoBehaviour
         SetChoicesLocked(false);
         if (run != null && run.IsEnded && run.FailReason != RunFailReason.Abandon)
         {
+            lowTurnNoticePending = false;
             ShowOperationResult();
             return;
         }
 
         Refresh();
+        if (lowTurnNoticePending)
+            OpenLowTurnWarning();
+    }
+
+    void NoteLowTurnCrossing(int turnsBefore)
+    {
+        if (lowTurnNoticeShown || run == null || run.IsEnded)
+            return;
+        if (turnsBefore > LowTurnNoticeAt && run.RemainingTurns <= LowTurnNoticeAt)
+            lowTurnNoticePending = true;
+    }
+
+    void OpenLowTurnWarning()
+    {
+        if (lowTurnNoticeShown || run == null || run.IsEnded || IsPresenting)
+            return;
+
+        lowTurnNoticePending = false;
+        lowTurnNoticeShown = true;
+        EnsureHudChrome();
+        lowTurnWarning = V02LowTurnWarning.Ensure(Rect);
+        SetChoicesLocked(true);
+        lowTurnWarning.Open(run.RemainingTurns, hourglassSprite, CloseLowTurnWarning);
+        ApplyTimerSlot();
+    }
+
+    void CloseLowTurnWarning()
+    {
+        if (lowTurnWarning != null)
+            lowTurnWarning.Close();
+        SetChoicesLocked(IsPresenting || AbandonConfirmOpen);
+        ApplyTimerSlot();
     }
 
     void ShowOperationResult()

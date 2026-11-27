@@ -1,0 +1,2 @@
+Succeeded result=Succeeded errors=0 size=198382182
+C:\Users\mooomoocat\Desktop\Candy Thief\Dist\Windows\CandyThief.exe

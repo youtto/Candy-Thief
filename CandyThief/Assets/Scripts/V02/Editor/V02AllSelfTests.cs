@@ -38,6 +38,9 @@ public static class V02AllSelfTests
         if (ResultFeedbackSelfTest.RunAll(database))
             passed++;
         groups++;
+        if (ActionResultViewSelfTest.RunAll())
+            passed++;
+        groups++;
         if (HudPresentationSelfTest.RunAll(database))
             passed++;
         groups++;
@@ -71,9 +74,12 @@ public static class V02AllSelfTests
         groups++;
         if (ChoiceInfoChromeSelfTest.RunAll(database))
             passed++;
+        groups++;
+        if (LowTurnWarningSelfTest.RunAll(database))
+            passed++;
 
         if (passed == groups)
-            Debug.Log("[V02] 전체 자가 검사 통과: 그룹 " + passed + "/" + groups + " (ResultFeedback 18 + ActionHand 14 + HudPresentation 11 + ShopListDrawer 12 + ShopRumor 17 + ShopListManager 14 + OperationPrep 10 + Abandon 7 + EscapePrep 8 + RunOutcome 8 + ActionSelectTimer 8 + TimeoutAutoSelect 14 + ChoiceInfoChrome 11 포함)");
+            Debug.Log("[V02] 전체 자가 검사 통과: 그룹 " + passed + "/" + groups + " (ResultFeedback 18 + ActionHand 14 + HudPresentation 11 + ShopListDrawer 12 + ShopRumor 17 + ShopListManager 14 + OperationPrep 10 + Abandon 7 + EscapePrep 8 + RunOutcome 8 + ActionSelectTimer 8 + TimeoutAutoSelect 14 + ChoiceInfoChrome 11 + LowTurnWarning 7 포함)");
         else
             Debug.LogError("[V02] 전체 자가 검사 실패: 그룹 " + passed + "/" + groups);
     }

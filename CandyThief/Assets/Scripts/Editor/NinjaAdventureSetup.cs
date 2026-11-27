@@ -49,7 +49,7 @@ public static class NinjaAdventureSetup
 
     static void Run()
     {
-        if (EditorApplication.isPlayingOrWillChangePlaymode)
+        if (Application.isBatchMode || EditorApplication.isPlayingOrWillChangePlaymode)
             return;
 
         if (SessionState.GetBool(DoneKey, false) &&

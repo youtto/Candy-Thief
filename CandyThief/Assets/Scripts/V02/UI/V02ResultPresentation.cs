@@ -73,6 +73,7 @@ public sealed class V02ResultPresentation : MonoBehaviour
     PresentedResolve current;
     string currentBody;
     string currentPresentationId;
+    ActionResultView actionResultView;
     bool endedContinue;
     Coroutine routine;
     bool storedDefaultReaction;
@@ -87,7 +88,7 @@ public sealed class V02ResultPresentation : MonoBehaviour
         if (existing != null)
             return existing;
 
-        RectTransform overlay = V02Ui.CreatePanel("ResultPresentation", hudRoot, new Color(0.13f, 0.11f, 0.16f, 0.55f));
+        RectTransform overlay = V02Ui.CreatePanel("ResultPresentation", hudRoot, new Color(0f, 0f, 0f, 0.7f));
         overlay.SetAsLastSibling();
         overlay.GetComponent<Image>().raycastTarget = true;
         return overlay.gameObject.AddComponent<V02ResultPresentation>();
@@ -138,7 +139,17 @@ public sealed class V02ResultPresentation : MonoBehaviour
         skipCatcher = overlay.GetComponent<Button>();
         if (skipCatcher == null)
             skipCatcher = overlay.gameObject.AddComponent<Button>();
+        // AddComponent enables the button while this CanvasGroup blocks interaction,
+        // so the default ColorTint paints Disabled alpha onto the dim Image.
+        // None must be set before targetGraphic, or that assignment starts another tint.
         skipCatcher.transition = Selectable.Transition.None;
+        skipCatcher.targetGraphic = null;
+        Image dim = overlay.GetComponent<Image>();
+        if (dim != null)
+        {
+            dim.CrossFadeColor(Color.white, 0f, true, true);
+            dim.canvasRenderer.SetColor(Color.white);
+        }
         skipCatcher.onClick.RemoveAllListeners();
         skipCatcher.onClick.AddListener(SkipToHold);
 
@@ -218,6 +229,7 @@ public sealed class V02ResultPresentation : MonoBehaviour
         if (routine != null)
             StopCoroutine(routine);
         EnsureBuilt();
+        ShowActionResult(resolve, currentBody);
         gameObject.SetActive(true);
         CurrentPhase = Phase.Anticipating;
         if (isActiveAndEnabled && gameObject.activeInHierarchy && Application.isPlaying)
@@ -360,9 +372,11 @@ public sealed class V02ResultPresentation : MonoBehaviour
             skipCatcher.interactable = false;
         if (continueButton != null)
         {
-            continueButton.gameObject.SetActive(true);
+            continueButton.gameObject.SetActive(actionResultView == null);
             continueButton.interactable = true;
         }
+        if (actionResultView != null)
+            actionResultView.SetContinueVisible(true);
 
         if (titleText != null)
             titleText.rectTransform.localScale = Vector3.one;
@@ -476,6 +490,8 @@ public sealed class V02ResultPresentation : MonoBehaviour
             skipCatcher.interactable = false;
         if (continueButton != null)
             continueButton.gameObject.SetActive(false);
+        if (actionResultView != null)
+            actionResultView.gameObject.SetActive(false);
     }
 
     IEnumerator AlertFlash()
@@ -576,5 +592,35 @@ public sealed class V02ResultPresentation : MonoBehaviour
     static string Signed(int value)
     {
         return value > 0 ? "+" + value : value.ToString();
+    }
+
+    void ShowActionResult(PresentedResolve resolve, string body)
+    {
+        EnsureActionResultView();
+        if (actionResultView == null)
+            return;
+
+        if (panel != null)
+            panel.gameObject.SetActive(false);
+        actionResultView.gameObject.SetActive(true);
+        actionResultView.transform.SetAsLastSibling();
+        Sprite illustration = resolve != null ? resolve.DedicatedReaction : null;
+        actionResultView.Apply(resolve, ActionResultView.NarrativeOf(resolve, body), illustration);
+        actionResultView.SetContinueVisible(false);
+    }
+
+    void EnsureActionResultView()
+    {
+        if (actionResultView != null)
+            return;
+
+        ActionResultView prefab = Resources.Load<ActionResultView>(ActionResultView.ResourcePath);
+        if (prefab == null)
+            return;
+
+        actionResultView = Instantiate(prefab, transform);
+        actionResultView.name = "ActionResultView";
+        actionResultView.SetContinueHandler(OnContinueClicked);
+        actionResultView.gameObject.SetActive(false);
     }
 }

@@ -1,0 +1,25 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="1816" height="600" viewBox="0 0 1816 600">
+  <defs>
+    <clipPath id="inner">
+      <rect x="32" y="32" width="1752" height="536" rx="96" ry="96"/>
+    </clipPath>
+    <mask id="ring">
+      <rect width="1816" height="600" fill="black"/>
+      <rect width="1816" height="600" rx="128" ry="128" fill="white"/>
+      <rect x="32" y="32" width="1752" height="536" rx="96" ry="96" fill="black"/>
+    </mask>
+  </defs>
+  <!-- Outline is exported separately. This file records the shared geometry. -->
+  <g id="Base">
+    <rect x="32" y="32" width="1752" height="536" rx="96" ry="96" fill="#FFFFFF"/>
+  </g>
+  <g id="TopHighlight" clip-path="url(#inner)">
+    <rect x="32" y="32" width="1752" height="48" fill="#FFFFFF" fill-opacity="0.59"/>
+  </g>
+  <g id="BottomShadow" clip-path="url(#inner)">
+    <rect x="32" y="528" width="1752" height="40" fill="#000000" fill-opacity="0.35"/>
+  </g>
+  <g id="Outline" mask="url(#ring)">
+    <rect width="1816" height="600" rx="128" ry="128" fill="#2A1608"/>
+  </g>
+</svg>

@@ -1,0 +1,17 @@
+---
+description: Candy Thief UI 제작 시 Docs/Art/UI_ASSET_PRODUCTION_GUIDE.md를 먼저 따른다.
+globs: CandyThief/Assets/Art/**/*,CandyThief/ArtSource/UI/**/*,CandyThief/Assets/Scenes/V02/Review/**/*,CandyThief/Assets/Scripts/V02/UI/**/*,CandyThief/Assets/Prefabs/V02/UI/**/*,Docs/Art/UI_ASSET_PRODUCTION_GUIDE.md
+alwaysApply: false
+---
+
+# UI 리소스 제작
+
+UI 스프라이트, 검수 씬, UI 프리팹을 만들기 전에 `Docs/Art/UI_ASSET_PRODUCTION_GUIDE.md`를 읽는다. 색상 코드는 그 문서에 고정하지 않는다. 색은 각 작업 요청과 레퍼런스에서 정한다.
+
+- 만들기 전에 원본에서 경계, 가로세로 비율, 외곽선 두께, 모서리 반지름을 잰다. 측정한 비율과 외곽선 두께를 유지한다.
+- 단순 패널, 둥근 버튼, 말풍선, 정보 판, 외곽선은 SVG로 만들고 PNG로 넣는다. Scenario AI는 사용자가 그 작업에서 명시적으로 요청한 경우에만 호출한다.
+- 조립 미리보기, 크기 조정, 위치 이동, 투명도 확인, 이미지 비교, Unity 레이아웃 검증에는 생성형 이미지를 쓰지 않는다.
+- 이미 승인된 리소스는 그 작업에서 수정하라고 하지 않으면 바꾸지 않는다.
+- Unity 캡처와 불필요한 Editor 조작은 하지 않는다. 검수는 사용자가 한다.
+- 글자와 아이콘은 이미지에 굽지 않는다. TextMeshPro와 독립 Image로 둔다.
+- 결과창 일러스트 창은 프레임 물결을 따라가지 않는 둥근 사각형이다. 외곽선과 마스크는 같은 경로를 쓰고, 그림은 그 안쪽 Sprite만 교체한다.

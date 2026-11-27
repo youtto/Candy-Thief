@@ -28,6 +28,10 @@ public sealed class V02RunResultPopup : MonoBehaviour
     [SerializeField] TextMeshProUGUI emptyLootText;
     [SerializeField] Button retryButton;
     [SerializeField] Button lobbyButton;
+    [SerializeField] Sprite successPlate;
+    [SerializeField] Sprite emptyEscapePlate;
+    [SerializeField] Sprite capturedPlate;
+    [SerializeField] Sprite noTurnsPlate;
 
     readonly List<V02RunLootSlot> slots = new List<V02RunLootSlot>();
 
@@ -55,21 +59,39 @@ public sealed class V02RunResultPopup : MonoBehaviour
 
         RunResultCopy copy = RunResultCopy.For(run.Outcome);
         Color theme = copy.Theme;
-        if (backdrop != null)
-            backdrop.color = new Color(theme.r, theme.g, theme.b, 1f);
+        Sprite plate = PlateFor(run.Outcome);
+        bool painted = plate != null;
         if (frame != null)
-            frame.color = Color.Lerp(theme, Color.white, 0.55f);
-        if (decor != null)
-            decor.color = Color.Lerp(theme, Color.white, 0.25f);
-        if (messagePlate != null)
-            messagePlate.color = new Color(1f, 0.98f, 0.94f, 0.96f);
-        if (statsPlate != null)
-            statsPlate.color = new Color(1f, 0.97f, 0.90f, 1f);
-        if (characterImage != null)
         {
-            characterImage.color = characterImage.sprite != null ? Color.white : Color.Lerp(theme, Color.white, 0.35f);
-            if (characterPlaceholder != null)
-                characterPlaceholder.gameObject.SetActive(characterImage.sprite == null);
+            if (painted)
+            {
+                frame.sprite = plate;
+                frame.color = Color.white;
+                frame.enabled = true;
+            }
+            else
+                frame.color = Color.Lerp(theme, Color.white, 0.55f);
+        }
+
+        if (backdrop != null)
+            backdrop.color = painted ? new Color(1f, 1f, 1f, 0f) : new Color(theme.r, theme.g, theme.b, 1f);
+
+        if (painted)
+            HideArtDuplicates();
+        else
+        {
+            if (decor != null)
+                decor.color = Color.Lerp(theme, Color.white, 0.25f);
+            if (messagePlate != null)
+                messagePlate.color = new Color(1f, 0.98f, 0.94f, 0.96f);
+            if (statsPlate != null)
+                statsPlate.color = new Color(1f, 0.97f, 0.90f, 1f);
+            if (characterImage != null)
+            {
+                characterImage.color = characterImage.sprite != null ? Color.white : Color.Lerp(theme, Color.white, 0.35f);
+                if (characterPlaceholder != null)
+                    characterPlaceholder.gameObject.SetActive(characterImage.sprite == null);
+            }
         }
 
         Set(titleText, copy.Title);
@@ -79,11 +101,56 @@ public sealed class V02RunResultPopup : MonoBehaviour
         Set(settledValue, Signed(run.SettledCandy));
         int maxAlert = run.AlertMax > 0 ? run.AlertMax : 100;
         Set(alertValue, run.Alert + "/" + maxAlert);
-        Set(turnsText, "남은 턴: " + run.RemainingTurns + "턴");
+        Set(turnsText, painted ? run.RemainingTurns.ToString() : "남은 턴: " + run.RemainingTurns + "턴");
+        if (painted)
+        {
+            TintNumber(acquiredValue);
+            TintNumber(settledValue);
+            TintNumber(alertValue);
+        }
+
         BindLoot(loot);
         Bind(retryButton, RetryClicked);
         Bind(lobbyButton, LobbyClicked);
         gameObject.SetActive(true);
+    }
+
+    Sprite PlateFor(RunOutcome outcome)
+    {
+        if (outcome == RunOutcome.OperationSuccess)
+            return successPlate;
+        if (outcome == RunOutcome.EmptyEscape)
+            return emptyEscapePlate;
+        if (outcome == RunOutcome.Captured)
+            return capturedPlate;
+        return noTurnsPlate;
+    }
+
+    void HideArtDuplicates()
+    {
+        Hide(decor);
+        Hide(titleText);
+        Hide(subtitleText);
+        Hide(characterImage);
+        Hide(characterPlaceholder);
+        Hide(messagePlate);
+        if (statsPlate != null)
+        {
+            statsPlate.color = new Color(1f, 1f, 1f, 0f);
+            statsPlate.raycastTarget = false;
+        }
+    }
+
+    static void Hide(Graphic graphic)
+    {
+        if (graphic != null)
+            graphic.gameObject.SetActive(false);
+    }
+
+    static void TintNumber(TextMeshProUGUI label)
+    {
+        if (label != null)
+            label.color = new Color(1f, 0.953f, 0.769f, 1f);
     }
 
     public void Hide()

@@ -19,6 +19,12 @@ public static class V02RunResultPopupBuilder
     [MenuItem("Candy Thief/V02/Rebuild Run Result Popup")]
     public static void Bake()
     {
+        if (AssetDatabase.LoadAssetAtPath<V02RunResultPopup>(Path) != null)
+        {
+            Debug.Log("[V02] 작전 결과 프리팹이 이미 있어 다시 굽지 않습니다.");
+            return;
+        }
+
         if (!AssetDatabase.IsValidFolder("Assets/Resources"))
             AssetDatabase.CreateFolder("Assets", "Resources");
         if (!AssetDatabase.IsValidFolder("Assets/Resources/V02"))

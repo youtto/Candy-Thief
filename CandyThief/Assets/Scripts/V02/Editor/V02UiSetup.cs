@@ -57,7 +57,7 @@ public static class V02UiSetup
 
     static void Run()
     {
-        if (EditorApplication.isPlayingOrWillChangePlaymode)
+        if (Application.isBatchMode || EditorApplication.isPlayingOrWillChangePlaymode)
             return;
 
         EnsureSpriteImports();
